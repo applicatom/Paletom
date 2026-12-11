@@ -2,7 +2,7 @@
 
 import { icons } from '../ui/icons.js';
 import { entete } from '../ui/entete.js';
-import { echapper, partager } from '../ui/outils.js';
+import { echapper, partager, toast } from '../ui/outils.js';
 import { session } from '../session.js';
 import { lienInvitation } from '../ligues.js';
 import { joueursLigue, monJoueur } from '../parties.js';
@@ -46,12 +46,14 @@ export default {
   titre: 'Accueil',
   async rendu(el) {
     const { profil, ligue } = session;
-    const seul = ligue && ligue.membres.length < 2;
     const [joueurs, fil] = await Promise.all([
       joueursLigue(),
       chargerParties(4).catch(e => { console.error(e); return null; }),
     ]);
     const moi = monJoueur(joueurs);
+    // « Invite tes potes » : tant qu'on est seul dans la ligue (joueurs avec ou sans compte), sauf si on l'a fermé.
+    const cleFerme = `paletom2_invite_ferme_${ligue?.id}`;
+    const seul = ligue && joueurs.length < 2 && !localStorage.getItem(cleFerme);
 
     const filHtml = !fil
       ? '<p class="texte-doux" style="padding:14px">Impossible de charger le fil. Vérifie ta connexion.</p>'
@@ -67,8 +69,10 @@ export default {
           <h1>Salut ${echapper(profil?.prenom || '')}</h1>
         </a>`)}
       ${seul ? `
-        <section class="bloc-vert" style="display:flex;flex-direction:column;gap:12px">
-          <span style="font-family:var(--font-titre);font-size:20px;font-weight:600">Invite tes potes</span>
+        <section class="bloc-vert" data-bloc-invite style="display:flex;flex-direction:column;gap:12px;position:relative">
+          <button type="button" data-fermer-invite aria-label="Masquer ce bloc"
+            style="position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:50%;background:#FFFFFF1F;color:#FFFFFF;display:flex;align-items:center;justify-content:center">${icons.fermer}</button>
+          <span style="font-family:var(--font-titre);font-size:20px;font-weight:600;padding-right:40px">Invite tes potes</span>
           <span style="color:var(--dark-muted);font-size:14px">Envoie-leur le lien de la ligue. Code : <b style="color:#fff">${echapper(ligue.code)}</b></span>
           <button class="btn btn-pilule" type="button" data-inviter style="height:48px">${icons.partager}Envoyer l’invitation</button>
         </section>` : ''}
@@ -84,6 +88,11 @@ export default {
         <a class="btn btn-principal btn-bloc" href="#/nouvelle"><span class="plus-rond">${icons.plus}</span>Nouvelle partie</a>
       </div>
     `;
+    el.querySelector('[data-fermer-invite]')?.addEventListener('click', () => {
+      localStorage.setItem(cleFerme, '1');
+      el.querySelector('[data-bloc-invite]').remove();
+      toast('Le lien d’invitation reste dans Mes ligues');
+    });
     el.querySelector('[data-inviter]')?.addEventListener('click', () => partager({
       titre: `Rejoins ${ligue.nom} sur Paletom`,
       texte: `${profil.prenom} t’invite dans la ligue « ${ligue.nom} » sur Paletom (code ${ligue.code}) :`,
