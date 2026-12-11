@@ -9,9 +9,6 @@ import { FORMATS, typesPour, typeDe, detailType, individuel, libelleFormat } fro
 import { lireBrouillon, ecrireBrouillon, nouveauBrouillon, changerFormat, complet } from '../brouillon.js';
 import { joueursLigue, monJoueur } from '../parties.js';
 
-const bonhomme = '<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.6" r="4.3"/><path d="M3.6 22c0-4.9 3.8-8.4 8.4-8.4s8.4 3.5 8.4 8.4z"/></svg>';
-const bonshommes = taille => `<span class="bonshommes" aria-hidden="true">${
-  taille.map(n => `<span style="display:flex">${bonhomme.repeat(n)}</span>`).join('<span class="vs">VS</span>')}</span>`;
 const etoile = '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
 
 export default {
@@ -106,10 +103,7 @@ export default {
       const options = Object.entries(FORMATS).map(([id, f]) => `
         <label>
           <input type="radio" name="format" value="${id}"${id === b.format ? ' checked' : ''}>
-          <span class="option-format">
-            ${bonshommes(id === 'perso' && b.format === 'perso' ? b.taille : f.taille)}
-            <span class="ligne-texte"><span style="font-weight:700">${f.code}</span><small>${id === 'perso' ? 'Équipes au choix' : f.nom}</small></span>
-          </span>
+          <span class="ligne-texte"><span style="font-weight:700">${f.code}</span><small>${id === 'perso' ? 'Équipes au choix' : f.nom}</small></span>
           <span class="radio" aria-hidden="true"></span>
         </label>`).join('');
       const contenu = document.createElement('div');
@@ -136,7 +130,6 @@ export default {
           contenu.querySelector(`[data-moins="${i}"]`).disabled = taillePerso[i] <= 1;
           contenu.querySelector(`[data-plus="${i}"]`).disabled = taillePerso[i] >= 4;
         });
-        contenu.querySelector('input[value="perso"]').closest('label').querySelector('.bonshommes').outerHTML = bonshommes(taillePerso);
       };
       majCompteurs();
 

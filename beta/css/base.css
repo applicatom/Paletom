@@ -358,12 +358,6 @@ body.plein-ecran .toast { bottom: calc(24px + var(--safe-bottom)); }
 [data-theme="sombre"] .gros-bouton-contour { box-shadow: inset 0 0 0 1.5px var(--sel-ring); }
 .gros-bouton:disabled { opacity: 0.45; }
 
-.option-format { display: flex; align-items: center; gap: 12px; }
-.bonshommes { width: 150px; flex-shrink: 0; display: flex; align-items: center; color: var(--muted); }
-.bonshommes svg { display: block; margin: 0 -2px; }
-.bonshommes .vs { font-size: 9px; font-weight: 700; margin: 0 5px; letter-spacing: 0.3px; }
-.choix label:has(input:checked) .bonshommes { color: var(--primary); }
-[data-theme="sombre"] .choix label:has(input:checked) .bonshommes { color: var(--link); }
 
 .compteur { display: flex; align-items: center; justify-content: space-between; }
 .compteur > span:first-child { font-size: 14px; font-weight: 600; }

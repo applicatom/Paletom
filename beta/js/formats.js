@@ -14,8 +14,8 @@ const FINALE = { id: 'finale', titre: 'Finale', pts: 15, finale: true };
 
 export function typesPour(format) {
   if (format === '2v2') return [
+    { id: '3p', titre: '3 palets par joueur', pts: 13 }, // par défaut : le plus joué
     { id: '2p', titre: '2 palets par joueur', pts: 11 },
-    { id: '3p', titre: '3 palets par joueur', pts: 13 },
     FINALE,
   ];
   if (format === 'perso') return [NORMALE]; // toujours en 13 points
