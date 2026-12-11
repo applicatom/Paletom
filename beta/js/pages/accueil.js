@@ -22,6 +22,7 @@ export default {
           <span style="color:var(--dark-muted);font-size:14px">Envoie-leur le lien de la ligue. Code : <b style="color:#fff">${echapper(ligue.code)}</b></span>
           <button class="btn btn-pilule" type="button" data-inviter style="height:48px">${icons.partager}Envoyer l’invitation</button>
         </section>` : ''}
+      <a class="btn btn-principal btn-bloc" href="#/nouvelle">${icons.plus}Nouvelle partie</a>
       ${chantier('Le fil de la ligue', 4)}
     `;
     el.querySelector('[data-inviter]')?.addEventListener('click', () => partager({

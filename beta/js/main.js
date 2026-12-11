@@ -13,6 +13,8 @@ import rattacher from './pages/rattacher.js';
 import bienvenue from './pages/bienvenue.js';
 import ligues from './pages/ligues.js';
 import { classement, parties, profil } from './pages/onglets.js';
+import nouvelle from './pages/nouvelle.js';
+import score from './pages/score.js';
 
 declarerPage('accueil', accueil);
 declarerPage('classement', classement);
@@ -26,6 +28,8 @@ declarerPage('rattacher', rattacher);
 declarerPage('bienvenue', bienvenue);
 declarerPage('ligues', ligues);
 declarerPage('apparence', apparence);
+declarerPage('nouvelle', nouvelle);
+declarerPage('score', score);
 
 const PUBLIQUES = ['connexion', 'email', 'rejoindre'];
 const SANS_LIGUE = ['bienvenue', 'rejoindre', 'rattacher', 'compte', 'ligues'];
