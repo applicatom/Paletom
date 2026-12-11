@@ -1,0 +1,74 @@
+rules_version = '2';
+
+// Règles de sécurité Firestore de Paletom.
+// À coller dans la console Firebase : Firestore Database > Règles > Publier.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Appli actuelle (sans comptes) : ouverte comme aujourd'hui ----------
+    // On la fermera au moment de la bascule vers la nouvelle version.
+    match /ligues/{document=**} { allow read, write: if true; }
+    match /idees/{document=**}  { allow read, write: if true; }
+    match /config/{document=**} { allow read, write: if true; }
+
+    // ---------- Nouvelle version (collections v2_) ----------
+
+    function connecte() { return request.auth != null; }
+    function moi() { return request.auth.uid; }
+    function ligue(id) { return get(/databases/$(database)/documents/v2_ligues/$(id)).data; }
+    function ligueApres(id) { return getAfter(/databases/$(database)/documents/v2_ligues/$(id)).data; }
+    function membre(id) { return connecte() && moi() in ligue(id).membres; }
+    function membreApres(id) { return connecte() && moi() in ligueApres(id).membres; }
+    function seulsChamps(champs) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(champs); }
+
+    // Fiche de chaque compte : lisible et modifiable par son propriétaire uniquement.
+    match /v2_users/{uid} {
+      allow read, write: if connecte() && moi() == uid;
+    }
+
+    // Codes d'invitation : aperçu public (nom de la ligue) pour l'écran d'invitation.
+    match /v2_codes/{code} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if connecte() && ligueApres(request.resource.data.ligueId).creePar == moi();
+      allow update: if membre(resource.data.ligueId) && seulsChamps(['nbJoueurs', 'nom']);
+      allow delete: if false;
+    }
+
+    match /v2_ligues/{ligueId} {
+      allow read: if connecte() && moi() in resource.data.membres;
+
+      allow create: if connecte()
+        && request.resource.data.creePar == moi()
+        && request.resource.data.membres == [moi()];
+
+      // Un membre peut modifier la ligue (sauf son créateur et son code).
+      // Quelqu'un qui a le code peut seulement s'ajouter lui-même aux membres.
+      allow update: if connecte() && (
+        (moi() in resource.data.membres
+          && request.resource.data.creePar == resource.data.creePar
+          && request.resource.data.code == resource.data.code)
+        || (seulsChamps(['membres'])
+          && request.resource.data.membres.toSet() == resource.data.membres.toSet().union([moi()].toSet()))
+      );
+      allow delete: if false;
+
+      match /joueurs/{joueurId} {
+        allow read: if membre(ligueId);
+        allow create: if membreApres(ligueId) && request.resource.data.uid == moi();
+        // On ne peut pas changer à qui appartient un joueur, sauf pour rattacher un ancien joueur à soi.
+        allow update: if membre(ligueId) && (
+          request.resource.data.uid == resource.data.uid
+          || (resource.data.uid == null && request.resource.data.uid == moi())
+        );
+        allow delete: if false;
+      }
+
+      match /parties/{partieId} {
+        allow read, create, update: if membre(ligueId);
+        allow delete: if false;
+      }
+    }
+  }
+}
