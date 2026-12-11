@@ -1,12 +1,13 @@
 // Onglets pas encore construits : un titre et un bloc « en construction ».
 
 import { chantier } from '../ui/chantier.js';
+import { entete, titreSimple } from '../ui/entete.js';
 
 const simple = (titre, quoi, etape) => ({
   titre,
   rendu(el) {
     el.innerHTML = `
-      <header class="entete"><div class="entete-titres"><h1>${titre}</h1></div></header>
+      ${entete(titreSimple(titre))}
       ${chantier(quoi, etape)}
     `;
   },

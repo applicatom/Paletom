@@ -1,7 +1,8 @@
 import { icons } from '../ui/icons.js';
 import { chantier } from '../ui/chantier.js';
+import { entete } from '../ui/entete.js';
 import { echapper, partager } from '../ui/outils.js';
-import { session, initiales } from '../session.js';
+import { session } from '../session.js';
 import { lienInvitation } from '../ligues.js';
 
 export default {
@@ -10,14 +11,11 @@ export default {
     const { profil, ligue } = session;
     const seul = ligue && ligue.membres.length < 2;
     el.innerHTML = `
-      <header class="entete">
+      ${entete(`
         <a class="entete-titres" href="#/ligues" style="text-decoration:none;color:inherit" aria-label="Changer de ligue">
           <span class="sous-titre">Ta ligue ▾</span>
           <h1 style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${echapper(ligue?.nom || '…')}</h1>
-        </a>
-        <span class="rond" aria-label="Notifications (bientôt)" style="opacity:.5">${icons.cloche}</span>
-        <a class="rond rond-avatar" href="#/compte" aria-label="Mon compte">${echapper(initiales(profil?.prenom))}</a>
-      </header>
+        </a>`)}
       ${seul ? `
         <section class="bloc-vert" style="display:flex;flex-direction:column;gap:12px">
           <span style="font-family:var(--font-titre);font-size:20px;font-weight:600">Invite tes potes</span>
