@@ -12,7 +12,8 @@ import apparence, { apparenceChoisie } from './pages/apparence.js';
 import rattacher from './pages/rattacher.js';
 import bienvenue from './pages/bienvenue.js';
 import ligues from './pages/ligues.js';
-import { classement, parties, profil } from './pages/onglets.js';
+import { classement, profil } from './pages/onglets.js';
+import parties from './pages/parties.js';
 import nouvelle from './pages/nouvelle.js';
 import score from './pages/score.js';
 

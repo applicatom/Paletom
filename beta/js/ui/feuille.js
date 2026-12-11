@@ -16,9 +16,13 @@ export function ouvrirFeuille({ titre, contenu, action = 'Fermer', surFermer }) 
   if (typeof contenu === 'string') corps.innerHTML = contenu; else corps.append(contenu);
 
   const precedent = document.activeElement;
+  let fermee = false;
   const fermer = () => {
+    if (fermee) return;
+    fermee = true;
     fond.classList.remove('ouverte');
     document.removeEventListener('keydown', echap);
+    window.removeEventListener('hashchange', fermer);
     setTimeout(() => fond.remove(), 220);
     precedent?.focus?.();
     surFermer?.();
@@ -28,6 +32,7 @@ export function ouvrirFeuille({ titre, contenu, action = 'Fermer', surFermer }) 
   fond.addEventListener('click', e => { if (e.target === fond) fermer(); });
   fond.querySelector('[data-fermer]').addEventListener('click', fermer);
   document.addEventListener('keydown', echap);
+  window.addEventListener('hashchange', fermer); // on change d'écran : la feuille se ferme
   document.body.append(fond);
   requestAnimationFrame(() => {
     fond.classList.add('ouverte');

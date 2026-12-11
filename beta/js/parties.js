@@ -1,6 +1,7 @@
 // Joueurs de la ligue et enregistrement des parties.
 //
-//   v2_ligues/{id}/joueurs/{jid}  + { pep: { general, 1v1, 1v1v1, 2v2, 3v3 }, stats: { general: {v, d}, 1v1: {v, d}… }, nbParties }
+//   v2_ligues/{id}/joueurs/{jid}  + { pep: { general, 1v1, 1v1v1, 2v2, 3v3 }, stats: { general: {v, d}, 1v1: {v, d}… },
+//                                   nbParties, forme: ['V','D'…] (10 derniers, récent d'abord), dernierDelta }
 //   v2_ligues/{id}/parties/{pid}  { format, taille, type, maxPts, finale, equipes: [{ joueurs, score }], gagnante,
 //                                   chauds, joueLe, creePar, creeLe, pep: { jid: delta }, prenoms: { jid: prenom } }
 
@@ -78,7 +79,12 @@ export async function enregistrerPartie({ format, taille, type, maxPts, finale, 
         stats[c] = stats[c] || { v: 0, d: 0 };
         stats[c][gagne ? 'v' : 'd'] += 1;
       }
-      tx.update(refJoueur(id), { pep, stats, nbParties: (j.nbParties || 0) + 1, derniereLe: joueLe });
+      // Forme : 10 derniers résultats, le plus récent en premier.
+      const forme = [gagne ? 'V' : 'D', ...(j.forme || [])].slice(0, 10);
+      tx.update(refJoueur(id), {
+        pep, stats, forme, dernierDelta: deltas[id],
+        nbParties: (j.nbParties || 0) + 1, derniereLe: joueLe,
+      });
     }
 
     tx.set(refPartie, {
