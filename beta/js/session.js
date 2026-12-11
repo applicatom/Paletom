@@ -54,7 +54,9 @@ export function demarrerSession() {
       }
 
       let premier = true;
-      stopProfil = onSnapshot(ref('users', user.uid), async snap => {
+      // includeMetadataChanges : on est aussi prévenu quand le serveur confirme une écriture,
+      // pour ouvrir la nouvelle ligue active à ce moment-là.
+      stopProfil = onSnapshot(ref('users', user.uid), { includeMetadataChanges: true }, async snap => {
         if (!snap.exists()) {
           // Première connexion : on crée la fiche du joueur.
           const prenom = (user.displayName || '').split(' ')[0] || 'Joueur';
