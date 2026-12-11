@@ -18,6 +18,14 @@ Then open `http://localhost:8787/index.html`. There is no dev/prod config split 
 
 Deployment is GitHub Pages serving directly from `main` (repo `applicatom/Paletom`, published at `applicatom.github.io/Paletom`). Pushing to `main` deploys — there is no CI, staging, or review step.
 
+## New version in progress: `beta/`
+
+A full redesign is being built in [beta/](beta/) (served at `applicatom.github.io/Paletom/beta/`), alongside the current app, which stays untouched until the switch-over.
+- **Code:** split into plain ES modules with no build step. Entry point is `beta/js/main.js`; there is one module per page in `beta/js/pages/`, and the hash router lives in `beta/js/router.js`.
+- **Theming:** all colours come from `beta/css/tokens.css` (light/dark).
+- **Data:** the new version reads and writes ONLY Firestore collections prefixed `v2_`, through `col()`/`ref()` in `beta/js/firebase.js`. Never touch the current app's collections (`ligues`, `idees`, `config`) from it.
+- **Budget:** strict €0, Firebase Spark plan with no card. Keep reads low: precomputed rankings, only load recent matches.
+
 ## Architecture
 
 Everything lives in one file, [index.html](index.html) (~6800 lines): all CSS in a `<style>` block, all markup, and all JS in `<script>` blocks near the end. There's no bundler, no modules (aside from the Firebase `<script type="module">` import), no framework — plain DOM manipulation via `document.getElementById`/`innerHTML` and functions attached to `window`.

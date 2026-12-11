@@ -1,0 +1,77 @@
+/* Couleurs Paletom — Pinède forêt.
+   Toutes les couleurs de l'appli viennent d'ici : pour changer une teinte, on ne touche qu'à ce fichier. */
+
+:root,
+[data-theme="clair"] {
+  --bg: radial-gradient(80% 35% at 100% 0%, #FFF9EC 0%, transparent 70%),
+        radial-gradient(65% 32% at 0% 88%, #1F4D3A24 0%, transparent 70%),
+        #ECE8DB;
+  --bg-plain: #ECE8DB;
+  --surface: #FFFFFF;
+  --ink: #1E2A22;
+  --muted: #5E665E;
+  --line: #E6DECD;
+  --primary: #1F4D3A;
+  --sel: #E6F1EA;
+  --sel-ring: #1F4D3A;
+  --dark: linear-gradient(150deg, #255C45 0%, #143425 85%);
+  --dark-muted: #B5C9BB;
+  --dark-shadow: #14342533;
+  --cta: linear-gradient(140deg, #2A6249, #1B4433);
+  --cta-depth: #102A1F;
+  --link: #1F6B4E;
+  --avatar: #EFE7D8;
+  --btn: #F6F4EF;
+  --gold-bg: linear-gradient(100deg, #FBEFD2, #F5E2B0);
+  --gold-border: #E0C27A;
+  --gold-text: #7A5300;
+  --pos: #1F7A50;
+  --neg: #D2503F;
+  --live: #E5484D;
+  --nav: #FFFDF8;
+  --head: #F8F5EE;
+  --scrim: #1E2A2259;
+  color-scheme: light;
+}
+
+[data-theme="sombre"] {
+  --bg: radial-gradient(80% 35% at 100% 0%, #1E3A2C 0%, transparent 70%),
+        radial-gradient(65% 32% at 0% 88%, #2A624933 0%, transparent 70%),
+        #101712;
+  --bg-plain: #101712;
+  --surface: #19221C;
+  --ink: #EEF1EA;
+  --muted: #9DA89F;
+  --line: #2A352E;
+  --primary: #2F7A58;
+  --sel: #1F3A2C;
+  --sel-ring: #5FB48A;
+  --dark: linear-gradient(150deg, #2C6B4F 0%, #163A2A 85%);
+  --dark-muted: #BFD3C5;
+  --dark-shadow: #00000066;
+  --cta: linear-gradient(140deg, #348560, #22603F);
+  --cta-depth: #0E2419;
+  --link: #8FDDB0;
+  --avatar: #26322B;
+  --btn: #202924;
+  --gold-bg: linear-gradient(100deg, #2A2414, #1E1A10);
+  --gold-border: #6B5520;
+  --gold-text: #E8C25A;
+  --pos: #8FDDB0;
+  --neg: #FF8A7A;
+  --live: #FF6B66;
+  --nav: #131B16;
+  --head: #1D2620;
+  --scrim: #00000080;
+  color-scheme: dark;
+}
+
+:root {
+  --font-titre: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font: Inter, system-ui, -apple-system, sans-serif;
+  --radius-carte: 18px;
+  --radius-bloc: 22px;
+  --nav-h: 66px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
