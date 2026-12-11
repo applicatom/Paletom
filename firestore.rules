@@ -56,7 +56,12 @@ service cloud.firestore {
 
       match /joueurs/{joueurId} {
         allow read: if membre(ligueId);
-        allow create: if membreApres(ligueId) && request.resource.data.uid == moi();
+        // Son propre joueur (en rejoignant), ou un joueur sans compte ajouté par un membre.
+        allow create: if (membreApres(ligueId) && request.resource.data.uid == moi())
+          || (membre(ligueId) && request.resource.data.uid == null
+              && request.resource.data.ajoutePar == moi()
+              && request.resource.data.prenom is string
+              && request.resource.data.prenom.size() > 0 && request.resource.data.prenom.size() <= 20);
         // On ne peut pas changer à qui appartient un joueur, sauf pour rattacher un ancien joueur à soi.
         allow update: if membre(ligueId) && (
           request.resource.data.uid == resource.data.uid

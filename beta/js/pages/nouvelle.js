@@ -7,7 +7,7 @@ import { echapper } from '../ui/outils.js';
 import { ouvrirFeuille } from '../ui/feuille.js';
 import { FORMATS, typesPour, typeDe, detailType, individuel, libelleFormat } from '../formats.js';
 import { lireBrouillon, ecrireBrouillon, nouveauBrouillon, changerFormat, complet } from '../brouillon.js';
-import { joueursLigue, monJoueur } from '../parties.js';
+import { joueursLigue, monJoueur, ajouterJoueur } from '../parties.js';
 
 const etoile = '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
 
@@ -186,16 +186,62 @@ export default {
             ${j.id === actuel ? '<span class="coche" aria-hidden="true">✓</span>' : ''}
           </button>`).join('')
         + (actuel ? '<button type="button" class="ligne" data-j="" style="color:var(--neg)"><span class="ligne-texte">Retirer ce joueur</span></button>' : '')
-        + (!dispo.length ? '<p class="texte-doux" style="padding:16px">Tous les joueurs de la ligue sont déjà pris.</p>' : '');
+        + (!dispo.length ? '<p class="texte-doux" style="padding:16px">Tous les joueurs de la ligue sont déjà pris.</p>' : '')
+        + `<button type="button" class="ligne" data-ajouter style="color:var(--link)">
+             <span class="avatar" aria-hidden="true">${icons.plus}</span>
+             <span class="ligne-texte"><span style="font-weight:600">Ajouter un joueur</span><small>Pour un pote qui n’a pas l’appli</small></span>
+           </button>
+           <form class="formulaire" data-form-ajout hidden style="padding:12px 14px;gap:10px">
+             <label class="champ"><span>Prénom</span>
+               <input name="prenom" autocomplete="off" autocapitalize="words" maxlength="20" required></label>
+             <p class="erreur" role="alert" data-erreur-ajout></p>
+             <button class="btn btn-principal btn-bloc" type="submit">Ajouter à la ligue</button>
+           </form>`;
 
       const titre = individuel(b.format) ? `Joueur ${i + 1}` : `Équipe ${i + 1} · Joueur ${k + 1}`;
       const feuille = ouvrirFeuille({ titre, contenu });
-      contenu.querySelectorAll('[data-j]').forEach(x => x.addEventListener('click', () => {
+      const placer = id => {
         const equipes = b.equipes.map(eq => [...eq]);
-        equipes[i][k] = x.dataset.j || null;
+        equipes[i][k] = id || null;
         maj({ ...b, equipes });
         feuille.fermer();
-      }));
+      };
+      contenu.querySelectorAll('[data-j]').forEach(x => x.addEventListener('click', () => placer(x.dataset.j)));
+
+      const form = contenu.querySelector('[data-form-ajout]');
+      const erreurAjout = contenu.querySelector('[data-erreur-ajout]');
+      contenu.querySelector('[data-ajouter]').addEventListener('click', e => {
+        e.currentTarget.hidden = true;
+        form.hidden = false;
+        form.prenom.focus();
+      });
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const saisi = form.prenom.value.trim().replace(/\s+/g, ' ');
+        const prenom = saisi.charAt(0).toUpperCase() + saisi.slice(1);
+        const pareil = p => p.localeCompare(prenom, 'fr', { sensitivity: 'base' }) === 0;
+        erreurAjout.textContent = '';
+        if (!prenom) return;
+        const existant = joueurs.find(j => pareil(j.prenom));
+        if (existant) {
+          erreurAjout.textContent = `${existant.prenom} est déjà dans la ligue. Mets l’initiale du nom pour les distinguer (ex. ${prenom} B.).`;
+          return;
+        }
+        const bouton = form.querySelector('[type="submit"]');
+        bouton.disabled = true;
+        bouton.textContent = 'Ajout…';
+        try {
+          const j = await ajouterJoueur(prenom);
+          joueurs.push(j);
+          parId[j.id] = j;
+          placer(j.id);
+        } catch (err) {
+          console.error(err);
+          erreurAjout.textContent = 'Impossible d’ajouter ce joueur. Vérifie ta connexion et réessaie.';
+          bouton.disabled = false;
+          bouton.textContent = 'Ajouter à la ligue';
+        }
+      });
     }
 
     ecrireBrouillon(b);

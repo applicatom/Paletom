@@ -7,8 +7,9 @@
 import { db, col } from './firebase.js';
 import { session } from './session.js';
 import { calculerDeltas, champPep, pepDe, borner } from './pep.js';
+import { ref } from './firebase.js';
 import {
-  getDocs, doc, runTransaction, serverTimestamp, Timestamp,
+  getDocs, doc, runTransaction, serverTimestamp, Timestamp, writeBatch, increment,
 } from 'https://cdn.jsdelivr.net/npm/firebase@10.12.0/firestore/+esm';
 
 let cache = { ligueId: null, joueurs: [] };
@@ -21,6 +22,23 @@ export async function joueursLigue({ forcer = false } = {}) {
   const snap = await getDocs(col('ligues', ligueId, 'joueurs'));
   cache = { ligueId, joueurs: snap.docs.map(d => ({ id: d.id, ...d.data() })) };
   return cache.joueurs;
+}
+
+/**
+ * Ajoute à la ligue un joueur sans compte (juste un prénom). Il pourra s'y rattacher
+ * plus tard s'il installe l'appli (écran « Qui es-tu ? »). Renvoie le joueur créé.
+ */
+export async function ajouterJoueur(prenom) {
+  const ligueId = session.profil.ligueActive;
+  const nouveau = doc(col('ligues', ligueId, 'joueurs'));
+  const donnees = { prenom, uid: null, ajoutePar: session.profil.uid, creeLe: serverTimestamp() };
+  const batch = writeBatch(db);
+  batch.set(nouveau, donnees);
+  if (session.ligue?.code) batch.update(ref('codes', session.ligue.code), { nbJoueurs: increment(1) });
+  await batch.commit();
+  const joueur = { id: nouveau.id, ...donnees };
+  if (cache.ligueId === ligueId) cache.joueurs = [...cache.joueurs, joueur];
+  return joueur;
 }
 
 /** Mon joueur dans la ligue active. */
