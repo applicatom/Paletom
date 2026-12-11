@@ -20,17 +20,22 @@ let stopProfil = null;
 let stopLigue = null;
 let ligueEcoutee = null;
 
-function ecouterLigue(id) {
-  if (id === ligueEcoutee) return;
+function ecouterLigue(id, essai = 0) {
+  if (id === ligueEcoutee && essai === 0) return;
   stopLigue?.();
   stopLigue = null;
   ligueEcoutee = id;
-  session.ligue = null;
+  if (essai === 0) session.ligue = null;
   if (!id) return;
   stopLigue = onSnapshot(ref('ligues', id), snap => {
     session.ligue = snap.exists() ? { id: snap.id, ...snap.data() } : null;
     prevenir();
-  }, () => { session.ligue = null; prevenir(); });
+  }, () => {
+    // Juste après avoir créé ou rejoint une ligue, le serveur peut ne pas encore la connaître :
+    // on réessaie quelques fois avant d'abandonner.
+    if (essai < 5 && ligueEcoutee === id) setTimeout(() => ligueEcoutee === id && ecouterLigue(id, essai + 1), 800 * (essai + 1));
+    else { session.ligue = null; prevenir(); }
+  });
 }
 
 export function demarrerSession() {
@@ -53,11 +58,12 @@ export function demarrerSession() {
         if (!snap.exists()) {
           // Première connexion : on crée la fiche du joueur.
           const prenom = (user.displayName || '').split(' ')[0] || 'Joueur';
-          await setDoc(ref('users', user.uid), { prenom, ligues: [], ligueActive: null, creeLe: serverTimestamp() });
+          await setDoc(ref('users', user.uid), { prenom, ligues: [], ligueActive: null, creeLe: serverTimestamp() }, { merge: true });
           return;
         }
         session.profil = { uid: user.uid, ...snap.data() };
-        ecouterLigue(session.profil.ligueActive);
+        // On attend que le serveur ait confirmé l'écriture avant d'ouvrir la ligue.
+        if (!snap.metadata.hasPendingWrites) ecouterLigue(session.profil.ligueActive);
         session.pret = true;
         prevenir();
         if (premier) { premier = false; resolve(); }

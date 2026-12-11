@@ -1,6 +1,7 @@
 // Connexion : Google ou e-mail + mot de passe (Firebase Authentication).
 
-import { app } from './firebase.js';
+import { app, ref } from './firebase.js';
+import { setDoc } from 'https://cdn.jsdelivr.net/npm/firebase@10.12.0/firestore/+esm';
 import {
   getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
   getRedirectResult, createUserWithEmailAndPassword, signInWithEmailAndPassword,
@@ -31,6 +32,8 @@ export async function connexionGoogle() {
 export async function creerCompteEmail(prenom, email, motDePasse) {
   const { user } = await createUserWithEmailAndPassword(auth, email.trim(), motDePasse);
   await updateProfile(user, { displayName: prenom.trim() });
+  // La fiche du joueur a pu être créée avant que le prénom soit connu : on le corrige.
+  await setDoc(ref('users', user.uid), { prenom: prenom.trim() }, { merge: true });
   return user;
 }
 

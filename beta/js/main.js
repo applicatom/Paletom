@@ -49,6 +49,9 @@ declarerGarde((nom, params) => {
 
 appliquerTheme();
 
+// Garde les fichiers de l'appli à jour (voir sw.js).
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
 const debut = performance.now();
 await demarrerSession();
 

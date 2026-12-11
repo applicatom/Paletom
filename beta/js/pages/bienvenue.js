@@ -62,12 +62,14 @@ export default {
       if (nom.length < 2) return (erreur.textContent = 'Donne un nom à ta ligue.');
       const bouton = fCreer.querySelector('[type="submit"]');
       bouton.disabled = true;
+      bouton.textContent = 'Création de la ligue…';
       try {
         await creerLigue(nom);
         remplacer('accueil');
       } catch {
         erreur.textContent = 'La ligue n’a pas pu être créée. Réessaie.';
         bouton.disabled = false;
+        bouton.textContent = 'Créer la ligue';
       }
     });
   },

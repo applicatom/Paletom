@@ -37,16 +37,21 @@ export async function creerLigue(nom) {
   const { uid, prenom } = session.profil;
   nom = nom.trim();
   for (let essai = 0; essai < 5; essai++) {
+    // Pas de vérification préalable du code (un aller-retour de moins) : s'il existe déjà,
+    // les règles refusent l'écriture et on réessaie avec un autre code.
     const code = nouveauCode();
-    if ((await getDoc(ref('codes', code))).exists()) continue;
     const ligue = doc(col('ligues'));
     const batch = writeBatch(db);
     batch.set(ligue, { nom, code, creePar: uid, createurPrenom: prenom, membres: [uid], creeLe: serverTimestamp() });
     batch.set(ref('codes', code), { ligueId: ligue.id, nom, createurPrenom: prenom, nbJoueurs: 1 });
     batch.set(doc(col('ligues', ligue.id, 'joueurs')), { prenom, uid, creeLe: serverTimestamp() });
     batch.update(ref('users', uid), { ligues: arrayUnion(ligue.id), ligueActive: ligue.id });
-    await batch.commit();
-    return ligue.id;
+    try {
+      await batch.commit();
+      return ligue.id;
+    } catch (e) {
+      if (e.code !== 'permission-denied') throw e;
+    }
   }
   throw new Error('Impossible de créer un code de ligue, réessaie.');
 }
